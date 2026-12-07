@@ -4,6 +4,10 @@ on:
   release:
     types: [published]
 
+# The upload step attaches the bundle to the release.
+permissions:
+  contents: write
+
 jobs:
   release:
     name: Prepare release
