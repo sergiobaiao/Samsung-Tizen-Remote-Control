@@ -4,6 +4,8 @@ A Home Assistant Lovelace card that works like a Samsung Tizen TV remote. It con
 
 The card is a fork of [madmicio/LG-WebOS-Remote-Control](https://github.com/madmicio/LG-WebOS-Remote-Control).
 
+![Full layout (left) and simplified layout (right)](docs/screenshot.png)
+
 ## Requirements
 
 - The `samsungtv_smart` integration, with the TV set up in it.
