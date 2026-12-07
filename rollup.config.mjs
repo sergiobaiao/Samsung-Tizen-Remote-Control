@@ -15,6 +15,8 @@ const serveopts = {
     allowCrossOrigin: true,
     headers: {
         "Access-Control-Allow-Origin": "*",
+        // HA dashboards cache resources hard; never cache the dev build.
+        "Cache-Control": "no-store",
     },
 };
 
@@ -32,7 +34,7 @@ const plugins = [
 
 export default [
     {
-        input: "src/lg-remote-control.ts",
+        input: "src/samsung-remote-control.ts",
         output: {
             dir: "dist",
             format: "es",

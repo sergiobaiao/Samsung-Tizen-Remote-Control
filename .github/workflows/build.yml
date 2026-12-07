@@ -23,5 +23,5 @@ jobs:
       - name: Archive built file
         uses: actions/upload-artifact@v7
         with:
-          name: lg-remote-control
-          path: dist/lg-remote-control.js
+          name: samsung-remote-control
+          path: dist/samsung-remote-control.js

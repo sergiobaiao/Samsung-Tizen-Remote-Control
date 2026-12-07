@@ -3,87 +3,16 @@ import { customElement } from "lit/decorators.js";
 import { html, css, LitElement } from "lit";
 
 import { EntityName, HomeAssistantFixed } from "./types";
-import { EDITOR_CARD_TAG_NAME } from "./const";
+import { BUTTONS, EDITOR_CARD_TAG_NAME, PLATFORM } from "./const";
 import { computeEntityName, supportsEntityNames } from "./entity-name";
 import { getMediaPlayerEntitiesByPlatform } from "./utils";
 
 
-const avreceivers = {
-  "anthemav": {
-    "friendlyName": "Anthem A/V Receivers",
-  },
-  "arcam_fmj": {
-    "friendlyName": "Arcam FMJ Receivers",
-  },
-  "denonavr": {
-    "friendlyName": "Denon, Marantz A/V Receivers",
-  },
-  "heos": {
-    "friendlyName": "Denon heos A/V Receivers",
-  },
-  "harman_kardon_avr": {
-    "friendlyName": "Harman Kardon AVR",
-  },
-  "monoprice": {
-    "friendlyName": "Monoprice 6-Zone Amplifier",
-  },
-  "onkyo": {
-    "friendlyName": "Onkyo A/V Receivers",
-  },
-  "sonos": {
-    "friendlyName": "Sonos",
-  },
-  "pws66i": {
-    "friendlyName": "Soundavo WS66i 6-Zone Amplifier",
-  },
-  "yamaha": {
-    "friendlyName": "Yamaha Network Receivers",
-  },
-}
-
-const AvReceiverdevicemap = new Map(Object.entries(avreceivers));
-
-const OVERRIDEABLE_BUTTONS = [
-  { key: "1", name: "1" },
-  { key: "2", name: "2" },
-  { key: "3", name: "3" },
-  { key: "4", name: "4" },
-  { key: "5", name: "5" },
-  { key: "6", name: "6" },
-  { key: "7", name: "7" },
-  { key: "8", name: "8" },
-  { key: "9", name: "9" },
-  { key: "0", name: "0" },
-  { key: "UP", name: "Up" },
-  { key: "LEFT", name: "Left" },
-  { key: "ENTER", name: "Enter/OK" },
-  { key: "RIGHT", name: "Right" },
-  { key: "BACK", name: "Back" },
-  { key: "DOWN", name: "Down" },
-  { key: "EXIT", name: "Exit" },
-  { key: "RED", name: "Red" },
-  { key: "GREEN", name: "Green" },
-  { key: "YELLOW", name: "Yellow" },
-  { key: "BLUE", name: "Blue" },
-  { key: "HOME", name: "Home" },
-  { key: "CHANNELUP", name: "Channel Up" },
-  { key: "MUTE", name: "Mute" },
-  { key: "INFO", name: "Info" },
-  { key: "CHANNELDOWN", name: "Channel Down" },
-  { key: "PLAY", name: "Play" },
-  { key: "PAUSE", name: "Pause" },
-  { key: "STOP", name: "Stop" },
-  { key: "REWIND", name: "Rewind" },
-  { key: "RECORD", name: "Record" },
-  { key: "FAST_FOWARD", name: "Fast Forward" },
-  { key: "POWER", name: "Power" },
-  { key: "VOLUME_UP", name: "Volume Up" },
-  { key: "VOLUME_DOWN", name: "Volume Down" },
-];
+const OVERRIDEABLE_BUTTONS = Object.entries(BUTTONS).map(([key, button]) => ({ key, name: button.name }));
 
 
 @customElement(EDITOR_CARD_TAG_NAME)
-class LgRemoteControlEditor extends LitElement {
+class SamsungRemoteControlEditor extends LitElement {
   private _config: any;
   private hass: HomeAssistantFixed;
   private _overridesExpanded: boolean = false;
@@ -176,16 +105,6 @@ class LgRemoteControlEditor extends LitElement {
       this.dispatchEvent(event);
     }
   }
-  _erase_av_receiver() {
-    const _config = { ...this._config, av_receiver_family: '', ampli_entity: '' };
-    this._config = _config;
-    this.dispatchEvent(new CustomEvent("config-changed", {
-      detail: { config: _config },
-      bubbles: true,
-      composed: true,
-    }));
-  }
-
   dimensionsConfigChanged(ev) {
     // Se l'evento non proviene da un'icona, gestisci la modifica dell'input come al solito
     const _config = Object.assign({}, this._config);
@@ -207,9 +126,9 @@ class LgRemoteControlEditor extends LitElement {
     });
     this.dispatchEvent(event);
   }
-  getLgTvEntityDropdown(optionValue){
-    let mediaPlayerEntities = getMediaPlayerEntitiesByPlatform(this.hass, 'webostv');
-    let heading = 'LG Media Player Entity';
+  getTvEntityDropdown(optionValue){
+    let mediaPlayerEntities = getMediaPlayerEntitiesByPlatform(this.hass, PLATFORM);
+    let heading = 'Samsung TV Media Player Entity';
     let blankEntity = html``;
     if(this._config.tventity == '' || !(mediaPlayerEntities).includes(optionValue)) {
       blankEntity = html `<option value="" selected> - - - - </option> `;
@@ -231,6 +150,17 @@ class LgRemoteControlEditor extends LitElement {
             </select>
             <br>
             <br>`
+  }
+
+  showNameToggle() {
+    const selected = this._config.show_name === false ? 'false' : 'true';
+    return html`
+            <select name="show_name" class="select-item" .value="${selected}" @change=${this.configChangedBool}>
+              <option value="true" ?selected=${selected === 'true'}>Show TV name</option>
+              <option value="false" ?selected=${selected === 'false'}>Hide TV name</option>
+            </select>
+            <br><br>
+        `;
   }
 
   setRemoteName(remoteNameValue) {
@@ -283,6 +213,18 @@ class LgRemoteControlEditor extends LitElement {
         `;
   }
 
+  selectLayout(layoutValue) {
+    const selected = layoutValue === 'simplified' ? 'simplified' : 'full';
+    return html`
+            Layout:<br>
+            <select name="layout" id="layout" class="select-item" .value="${selected}" @change=${this.configChanged}>
+              <option value="full" ?selected=${selected === 'full'}>Full (Samsung remote)</option>
+              <option value="simplified" ?selected=${selected === 'simplified'}>Simplified (LG card layout)</option>
+            </select>
+            <br><br>
+        `;
+  }
+
   selectColors(config) {
     let heading = 'Colors Configuration';
 
@@ -317,25 +259,6 @@ class LgRemoteControlEditor extends LitElement {
         `;
   }
 
-  colorButtonsConfig(optionvalue) {
-    let heading = 'Do you want to configure an AV-Receiver';
-
-    // Controlla se esiste una configurazione "color_buttons" e usa quel valore come opzione selezionata
-    const selectedValue = this._config.color_buttons || 'false';
-
-    return html`
-          <div>Color buttons config</div>
-          <select name="color_buttons" id="color_buttons" class="select-item"
-                  .value="${selectedValue}"
-                  @change=${this.configChangedBool}
-          >
-            <option value="true" ?selected=${selectedValue === 'true'}>True</option>
-            <option value="false" ?selected=${selectedValue === 'false'}>False</option>
-          </select>
-          <br>
-        `;
-  }
-
   setDimensions(dimensions) {
     let heading = 'Dimensions';
 
@@ -355,69 +278,6 @@ class LgRemoteControlEditor extends LitElement {
           <br>
           </div>
         `;
-  }
-
-  getDeviceAVReceiverDropdown(optionvalue) {
-    const familykeys = [...AvReceiverdevicemap.keys()];
-    const blankEntity = (!this._config.av_receiver_family || this._config.av_receiver_family === '')
-    ? html`<option value="" selected> - - - - </option>`
-    : '';
-    return html`
-        <div>AV-Receiver config option:</div>
-        <div style="display: flex;width: 40ch;align-items: center;">
-         <select 
-            name="av_receiver_family"
-            id="av_receiver_family"
-            class="select-item"
-            style="width:100%;"
-            .value=${optionvalue}
-            @focusout=${this.configChanged}
-            @change=${this.configChanged}>
-            ${blankEntity}
-            ${familykeys.map((family) => {
-              const receiverData = AvReceiverdevicemap.get(family);
-              return html`
-                <option value="${family}" ?selected=${optionvalue === family}>
-                  ${receiverData.friendlyName}
-                </option>
-              `;})}
-          </select>
-          ${this._config.av_receiver_family && this._config.av_receiver_family != '' ? html`
-          <ha-icon 
-            style="padding-left: 0.8em;"
-            icon="mdi:trash-can-outline" 
-            @click=${this._erase_av_receiver}
-            @mouseover=${() => this.focus()}
-          ></ha-icon>`
-          : ''}
-        </div>
-        <br />
-    `;
-  }
-
-  getMediaPlayerEntityDropdown(optionValue) {
-    if (this._config.av_receiver_family) {
-      const mediaPlayerEntities = getMediaPlayerEntitiesByPlatform(this.hass, optionValue);
-      const blankEntity = (this._config.ampli_entity === '' || !mediaPlayerEntities.includes(optionValue))
-        ? html`<option value="" selected> - - - - </option>`
-        : '';
-      return html`
-                A-Receiver config (option):<br>
-                <select name="ampli_entity" id="ampli_entity" class="select-item" .value="${optionValue}"
-                        @focusout=${this.configChanged}
-                        @change=${this.configChanged}>
-                    ${blankEntity}
-                    ${mediaPlayerEntities.map((eid) => html`
-                        <option value="${eid}" ?selected=${eid === this._config.ampli_entity}>
-                            ${computeEntityName(this.hass, eid) || eid}
-                        </option>
-                    `)}
-                </select>
-                <br><br>
-            `;
-    } else {
-      return html``; // Gestire il caso in cui `deviceFamily` non corrisponda a nessuna piattaforma
-    }
   }
 
   _toggleOverridesSection() {
@@ -570,6 +430,7 @@ class LgRemoteControlEditor extends LitElement {
     const keyConfig = this._config?.keys?.[key] || {};
     const icon = keyConfig.icon || '';
     const style = keyConfig.style || '';
+    const code = keyConfig.code || '';
     const service = keyConfig.service || '';
     const entityId = keyConfig.data?.entity_id || '';
     return html`
@@ -589,6 +450,15 @@ class LgRemoteControlEditor extends LitElement {
             <label>Style (optional):</label>
             <input type="text" placeholder="color: green;" .value=${style}
                    @input=${(e) => this._updateOverrideField(key, 'style', e.target.value)} />
+            ${BUTTONS[key]?.app ? html`
+              <label>App ID (optional):</label>
+              <input type="text" placeholder="${BUTTONS[key].app}" .value=${keyConfig.app || ''}
+                     @input=${(e) => this._updateOverrideField(key, 'app', e.target.value)} />
+            ` : BUTTONS[key]?.code ? html`
+              <label>Key code (optional):</label>
+              <input type="text" placeholder="${BUTTONS[key].code}" .value=${code}
+                     @input=${(e) => this._updateOverrideField(key, 'code', e.target.value)} />
+            ` : ''}
             <label>Service:</label>
             <input type="text" list="service-list" placeholder="media_player.volume_up" .value=${service}
                    @input=${(e) => this._updateOverrideField(key, 'service', e.target.value)} />
@@ -614,18 +484,17 @@ class LgRemoteControlEditor extends LitElement {
     }
 
     return html`
-      ${this.getLgTvEntityDropdown(this._config.entity)}
+      ${this.getTvEntityDropdown(this._config.entity)}
+      ${this.selectLayout(this._config.layout)}
       ${this.selectMac(this._config.mac)}
       ${this.setRemoteName(this._config.name)}
+      ${this.showNameToggle()}
       ${this.selectColors(this._config)}
-      ${this.colorButtonsConfig(this._config)}
-      ${this.getDeviceAVReceiverDropdown(this._config.av_receiver_family)}
-      ${this.getMediaPlayerEntityDropdown(this._config.av_receiver_family)}
       ${this.setDimensions(this._config.dimensions??{})}
       ${this._renderOverridesSection()}
       <br>
       <p>Other functionalities must be configured manually in code editor</p>
-      <p>references to <a href="https://github.com/madmicio/LG-WebOS-Remote-Control">https://github.com/madmicio/LG-WebOS-Remote-Control</a></p>
+      <p>Based on <a href="https://github.com/madmicio/LG-WebOS-Remote-Control">https://github.com/madmicio/LG-WebOS-Remote-Control</a></p>
       <div class="donations" style="display: flex">
           <a href="https://www.buymeacoffee.com/madmicio" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 60px !important;width: 217px !important;" ></a>
           <form action="https://www.paypal.com/donate" method="post" target="_top">

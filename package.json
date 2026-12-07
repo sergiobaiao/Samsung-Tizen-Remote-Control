@@ -1,7 +1,7 @@
 {
-    "name": "lg-remote-card",
+    "name": "samsung-remote-card",
     "version": "v0.0.0-master",
-    "description": "LG Remote card",
+    "description": "Samsung Tizen Remote card",
     "keywords": [
         "home-assistant",
         "homeassistant",
@@ -10,8 +10,8 @@
         "lovelace",
         "custom-cards"
     ],
-    "module": "lg-remote-card.js",
-    "repository": "git@github.com:madmicio/LG-WebOS-Remote-Control.git",
+    "module": "samsung-remote-control.js",
+    "repository": "git@github.com:sergiobaiao/Samsung-Tizen-Remote-Control.git",
     "author": "Maurizio <madmicio@tiscali.it>",
     "license": "MIT",
     "dependencies": {
@@ -45,7 +45,7 @@
         "test": "node --test test/regressions.test.cjs",
         "start": "rollup -c rollup.config.mjs --watch",
         "build": "npm run rollup && npm run add-version",
-        "add-version": "cross-var replace-in-file \"@LG_REMOTE_CONTROL_CARD_VERSION_PLACEHOLDER@\" \"$npm_package_version\" \"dist/lg-remote-control.js\"",
+        "add-version": "cross-var replace-in-file \"@CARD_VERSION_PLACEHOLDER@\" \"$npm_package_version\" \"dist/samsung-remote-control.js\"",
         "rollup": "rollup -c"
     }
 }
